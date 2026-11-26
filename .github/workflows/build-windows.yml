@@ -1,0 +1,47 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: windows-release
+
+      - name: Build VIctory for Windows x64
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc -p victory
+
+      - name: Stage and check the portable build
+        shell: pwsh
+        run: |
+          $package = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/victory-windows-x64"
+          $runner = Join-Path $package.FullName 'victory-3d-rtx-pareto-residency.exe'
+          Copy-Item -LiteralPath 'target/x86_64-pc-windows-msvc/release/victory.exe' -Destination $runner
+          Copy-Item -LiteralPath 'Play-VIctory.cmd', 'README.md', 'LICENSE' -Destination $package.FullName
+          & $runner --version
+
+      - name: Upload Windows x64 build
+        uses: actions/upload-artifact@v6
+        with:
+          name: victory-windows-x64
+          path: ${{ runner.temp }}/victory-windows-x64/
+          if-no-files-found: error

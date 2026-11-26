@@ -1,8 +1,8 @@
 # VIctory on an RX 7900 XTX
 
-## Run the codec_d Windows build
+## Run the Windows build
 
-Download and extract the Windows x64 ZIP from the [private releases](https://github.com/codec-d/cool_fox/releases/latest). Open PowerShell in the extracted folder and point the launcher at your own complete Xbox dump.
+Open the latest successful [Windows build](https://github.com/lorem234/cool_fox/actions/workflows/build-windows.yml) and download `victory-windows-x64` under **Artifacts**. GitHub builds each push to `main`, and you can start a fresh build with **Run workflow**. Extract the ZIP, open PowerShell in the extracted folder, and point the launcher at your own complete Xbox dump.
 
 ```powershell
 $env:VICTORY_GAME_DIR = 'D:\Games\MyDump'
